@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RutaUrbana - Camisetas Estampadas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .neon-glow {
+        text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88, 0 0 30px #00ff88;
+      }
+
+      .spaceship-game {
+        position: absolute;
+        top: 100px;
+        right: 20px;
+        width: 280px;
+        height: 350px;
+        background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+        border: 2px solid #00ff88;
+        border-radius: 15px;
+        z-index: 1000;
+        display: none;
+        cursor: pointer;
+        box-shadow: 0 0 20px #00ff88;
+      }
+
+      .game-title {
+        position: absolute;
+        top: -50px;
+        right: 0;
+        color: #00ff88;
+        font-size: 18px;
+        font-weight: bold;
+        text-shadow: 0 0 10px #00ff88;
+        text-align: center;
+        width: 100%;
+      }
+
+      .game-instructions {
+        position: absolute;
+        bottom: -80px;
+        right: 0;
+        color: #00ff88;
+        font-size: 12px;
+        text-shadow: 0 0 5px #00ff88;
+        text-align: center;
+        width: 100%;
+        line-height: 1.4;
+      }
+
+      .spaceship-canvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 13px;
+      }
+
+      .game-score {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        color: #00ff88;
+        font-weight: bold;
+        font-size: 18px;
+        text-shadow: 0 0 10px #00ff88;
+      }
+
+      .game-controls {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #00ff88;
+        font-size: 12px;
+        text-align: center;
+        text-shadow: 0 0 5px #00ff88;
+      }
+
+      .home-background {
+        background-image: url("cartel.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+
+      #home {
+        position: relative;
+      }
+
+      .product-modal {
+        display: none;
+        position: fixed;
+        z-index: 2000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+      }
+
+      .modal-content {
+        background-color: #1a1a1a;
+        margin: 2% auto;
+        padding: 15px;
+        border: 2px solid #00ff88;
+        border-radius: 15px;
+        width: 85%;
+        max-width: 400px;
+        max-height: 90vh;
+        overflow-y: auto;
+        color: white;
+        position: relative;
+      }
+
+      .carousel-item {
+        display: none;
+      }
+
+      .carousel-item.active {
+        display: block;
+      }
+
+      .cart-item {
+        background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 10px;
+      }
+
+      .close {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        color: #00ff88;
+        transition: color 0.3s;
+        z-index: 10;
+      }
+
+      .close:hover {
+        color: #ff0000;
+        text-shadow: 0 0 10px #ff0000;
+      }
+
+      .modal-image {
+        transition: transform 0.3s ease;
+        cursor: pointer;
+      }
+
+      .modal-image:hover {
+        transform: scale(1.2);
+        z-index: 10;
+        position: relative;
+      }
+
+      @media (max-width: 768px) {
+        .game-container {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-900 text-white">
+    <!-- Navegación -->
+    <nav class="bg-black border-b-2 border-green-400 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center">
+            <h1 class="text-2xl font-bold neon-glow">RutaUrbana</h1>
+          </div>
+          <div class="hidden md:block">
+            <div class="ml-10 flex items-baseline space-x-4">
+              <a
+                href="#home"
+                class="nav-link text-white hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                >Inicio</a
+              >
+              <a
+                href="#mujeres"
+                class="nav-link text-white hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                >Mujeres</a
+              >
+              <a
+                href="#hombres"
+                class="nav-link text-white hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                >Hombres</a
+              >
+              <a
+                href="#carrito"
+                class="nav-link text-white hover:text-green-400 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                <i class="fas fa-shopping-cart"></i> Carrito (<span
+                  id="cart-count"
+                  >0</span
+                >)
+              </a>
+            </div>
+          </div>
+          <div class="md:hidden">
+            <button
+              id="mobile-menu-btn"
+              class="text-white hover:text-green-400 focus:outline-none"
+            >
+              <i class="fas fa-bars text-xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Mobile menu -->
+      <div
+        id="mobile-menu"
+        class="md:hidden hidden bg-black border-t border-green-400"
+      >
+        <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+          <a
+            href="#home"
+            class="nav-link text-white hover:text-green-400 block px-3 py-2 rounded-md text-base font-medium"
+            >Inicio</a
+          >
+          <a
+            href="#mujeres"
+            class="nav-link text-white hover:text-green-400 block px-3 py-2 rounded-md text-base font-medium"
+            >Mujeres</a
+          >
+          <a
+            href="#hombres"
+            class="nav-link text-white hover:text-green-400 block px-3 py-2 rounded-md text-base font-medium"
+            >Hombres</a
+          >
+          <a
+            href="#carrito"
+            class="nav-link text-white hover:text-green-400 block px-3 py-2 rounded-md text-base font-medium"
+          >
+            <i class="fas fa-shopping-cart"></i> Carrito (<span
+              id="cart-count-mobile"
+              >0</span
+            >)
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Página Principal -->
+    <section id="home" class="page active">
+      <!-- Banner Principal -->
+      <div class="relative h-screen home-background overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-60"></div>
+        <div class="relative z-10 flex items-center justify-center h-full">
+          <div class="text-center">
+            <h1 class="text-6xl md:text-8xl font-bold neon-glow mb-4">
+              RutaUrbana
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8">
+              Camisetas estampadas que definen tu estilo urbano
+            </p>
+            <button
+              class="bg-green-400 hover:bg-green-500 text-black font-bold py-3 px-8 rounded-full text-lg transition-all transform hover:scale-105"
+              onclick="document.getElementById('ofertas').scrollIntoView({behavior: 'smooth'})"
+            >
+              Ver las Ofertas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Juego de Naves -->
+      <div id="spaceship-game" class="spaceship-game">
+        <div class="game-title">¡Juega un poco. Relájate!</div>
+        <canvas id="spaceship-canvas" class="spaceship-canvas"></canvas>
+        <div class="game-score">Puntaje: <span id="score">0</span></div>
+        <div class="game-instructions">
+          <p>Haz clic para comenzar</p>
+          <p>Usa las flechas para moverte</p>
+          <p>Presiona ESPACIO para disparar</p>
+        </div>
+      </div>
+
+      <!-- Carrusel de Promociones -->
+      <div class="py-16 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-4xl font-bold text-center mb-12 neon-glow">
+            Nueva Colección
+          </h2>
+          <div class="flex items-center justify-center gap-8">
+            <!-- Video del gato -->
+            <div class="w-80 h-96">
+              <video
+                autoplay
+                muted
+                loop
+                class="w-full h-full object-cover rounded-lg border-2 border-green-400"
+              >
+                <source src="video gato.mp4" type="video/mp4" />
+              </video>
+            </div>
+
+            <!-- Video del gato 2 -->
+            <div class="w-80 h-96">
+              <video
+                autoplay
+                muted
+                loop
+                class="w-full h-full object-cover rounded-lg border-2 border-green-400"
+              >
+                <source src="video gato 2.mp4" type="video/mp4" />
+              </video>
+            </div>
+
+            <!-- Carrusel -->
+            <div class="relative w-80 h-96">
+              <div class="carousel-container overflow-hidden rounded-lg h-full">
+                <div class="carousel-item active">
+                  <img
+                    src="ch1.jpg"
+                    alt="Promoción 1"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+                <div class="carousel-item">
+                  <img
+                    src="ch2.jpg"
+                    alt="Promoción 2"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+                <div class="carousel-item">
+                  <img
+                    src="cm1.jpg"
+                    alt="Promoción 3"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+                <div class="carousel-item">
+                  <img
+                    src="camisa nano hombre.jpg"
+                    alt="Camisa Nano Hombre"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+                <div class="carousel-item">
+                  <img
+                    src="camisa nano mujer.jpg"
+                    alt="Camisa Nano Mujer"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+              </div>
+              <button
+                id="prev-btn"
+                class="absolute left-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75"
+              >
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button
+                id="next-btn"
+                class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75"
+              >
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección de Ofertas -->
+      <div id="ofertas" class="py-16 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-4xl font-bold text-center mb-12 neon-glow">
+            Ofertas Especiales
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Oferta 1 -->
+            <div
+              class="product-card bg-gray-800 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              <img
+                src="cm5.jpg"
+                alt="Oferta CM5"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2 text-green-400">
+                  ¡OFERTA!
+                </h3>
+                <p class="text-gray-400 mb-1">Camisa de Mujer CM5</p>
+                <p class="text-green-400 text-lg font-bold">$20.000</p>
+                <p class="text-gray-500 text-sm line-through">$25.000</p>
+              </div>
+            </div>
+            <!-- Oferta 2 -->
+            <div
+              class="product-card bg-gray-800 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              <img
+                src="cm6.jpg"
+                alt="Oferta CM6"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2 text-green-400">
+                  ¡OFERTA!
+                </h3>
+                <p class="text-gray-400 mb-1">Camisa de Mujer CM6</p>
+                <p class="text-green-400 text-lg font-bold">$22.000</p>
+                <p class="text-gray-500 text-sm line-through">$28.000</p>
+              </div>
+            </div>
+            <!-- Oferta 3 -->
+            <div
+              class="product-card bg-gray-800 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              <img
+                src="ch5.jpg"
+                alt="Oferta CH5"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2 text-green-400">
+                  ¡OFERTA!
+                </h3>
+                <p class="text-gray-400 mb-1">Camisa de Hombre CH5</p>
+                <p class="text-green-400 text-lg font-bold">$20.000</p>
+                <p class="text-gray-500 text-sm line-through">$25.000</p>
+              </div>
+            </div>
+            <!-- Oferta 4 -->
+            <div
+              class="product-card bg-gray-800 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+            >
+              <img
+                src="ch6.jpg"
+                alt="Oferta CH6"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2 text-green-400">
+                  ¡OFERTA!
+                </h3>
+                <p class="text-gray-400 mb-1">Camisa de Hombre CH6</p>
+                <p class="text-green-400 text-lg font-bold">$22.000</p>
+                <p class="text-gray-500 text-sm line-through">$28.000</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Página Mujeres -->
+    <section id="mujeres" class="page hidden">
+      <div class="py-16 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-4xl font-bold text-center mb-12 neon-glow">
+            Colección Mujeres
+          </h2>
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+          >
+            <!-- Producto 1 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="mujer1"
+            >
+              <img
+                src="cm1.jpg"
+                alt="Camiseta Mujer CM1"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Mujer CM1</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: redondo</p>
+                <p class="text-gray-400 mb-2">Stock: 15 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$25.000</p>
+              </div>
+            </div>
+            <!-- Producto 2 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="mujer2"
+            >
+              <img
+                src="cm2.jpg"
+                alt="Camiseta Mujer CM2"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Mujer CM2</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: en V</p>
+                <p class="text-gray-400 mb-2">Stock: 12 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$28.000</p>
+              </div>
+            </div>
+            <!-- Producto 3 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="mujer3"
+            >
+              <img
+                src="cm3.jpg"
+                alt="Camiseta Mujer CM3"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Mujer CM3</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: redondo</p>
+                <p class="text-gray-400 mb-2">Stock: 18 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$25.000</p>
+              </div>
+            </div>
+            <!-- Producto 4 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="mujer4"
+            >
+              <img
+                src="cm4.jpg"
+                alt="Camiseta Mujer CM4"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Mujer CM4</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: redondo</p>
+                <p class="text-gray-400 mb-2">Stock: 10 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$28.000</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Página Hombres -->
+    <section id="hombres" class="page hidden">
+      <div class="py-16 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-4xl font-bold text-center mb-12 neon-glow">
+            Colección Hombres
+          </h2>
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
+          >
+            <!-- Producto 1 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="hombre1"
+            >
+              <img
+                src="ch1.jpg"
+                alt="Camiseta Hombre CH1"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Hombre CH1</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: redondo</p>
+                <p class="text-gray-400 mb-2">Stock: 20 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$25.000</p>
+              </div>
+            </div>
+            <!-- Producto 2 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="hombre2"
+            >
+              <img
+                src="ch2.jpg"
+                alt="Camiseta Hombre CH2"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Hombre CH2</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: en V</p>
+                <p class="text-gray-400 mb-2">Stock: 16 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$28.000</p>
+              </div>
+            </div>
+            <!-- Producto 3 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="hombre3"
+            >
+              <img
+                src="ch3.jpg"
+                alt="Camiseta Hombre CH3"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Hombre CH3</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: redondo</p>
+                <p class="text-gray-400 mb-2">Stock: 14 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$25.000</p>
+              </div>
+            </div>
+            <!-- Producto 4 -->
+            <div
+              class="product-card bg-gray-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-all duration-300 cursor-pointer"
+              data-product="hombre4"
+            >
+              <img
+                src="ch4.jpg"
+                alt="Camiseta Hombre CH4"
+                class="w-full h-80 object-contain"
+              />
+              <div class="p-4">
+                <h3 class="text-xl font-semibold mb-2">Camisa de Hombre CH4</h3>
+                <p class="text-gray-400 mb-1">Tallas: S, M, L, XL, XXL</p>
+                <p class="text-gray-400 mb-1">
+                  Colores: blanco, negro, rojo, azul, gris, verde, beige
+                </p>
+                <p class="text-gray-400 mb-1">Cuello: redondo</p>
+                <p class="text-gray-400 mb-2">Stock: 22 unidades</p>
+                <p class="text-green-400 text-lg font-bold">$28.000</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Carrito de Compras -->
+    <section id="carrito" class="page hidden">
+      <div class="py-16 bg-gray-800 min-h-screen">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-4xl font-bold text-center mb-12 neon-glow">
+            Carrito de Compras
+          </h2>
+          <div id="cart-items" class="space-y-4 mb-8">
+            <!-- Los items del carrito se mostrarán aquí dinámicamente -->
+          </div>
+          <div class="bg-gray-900 p-6 rounded-lg">
+            <div class="flex justify-between items-center mb-4">
+              <span class="text-xl font-semibold">Total:</span>
+              <span id="cart-total" class="text-2xl font-bold text-green-400"
+                >$0</span
+              >
+            </div>
+            <button
+              id="checkout-btn"
+              class="w-full bg-green-400 hover:bg-green-500 text-black font-bold py-3 px-6 rounded-lg text-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled
+            >
+              Proceder al Pago
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal de Producto -->
+    <div id="product-modal" class="product-modal">
+      <div class="modal-content">
+        <span class="close" id="close-modal">&times;</span>
+        <div id="modal-content">
+          <!-- Contenido del modal se llenará dinámicamente -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón de Chat -->
+    <div
+      id="chat-widget"
+      class="fixed bottom-4 right-4 z-50 flex items-center gap-3"
+    >
+      <img
+        src="robot chat.png"
+        alt="Urban Assistant"
+        class="w-12 h-12 rounded-full border-2 border-green-400"
+      />
+      <button
+        id="chat-btn"
+        class="bg-green-400 hover:bg-green-500 text-black font-bold py-3 px-4 rounded-full shadow-lg transition-all transform hover:scale-105"
+      >
+        <i class="fas fa-comments text-xl"></i>
+      </button>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+      import { createChat } from "https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js";
+
+      // Inicializar chat
+      let chatInstance = null;
+      document
+        .getElementById("chat-btn")
+        .addEventListener("click", function () {
+          if (!chatInstance) {
+            chatInstance = createChat({
+              webhookUrl:
+                "https://galadriela.app.n8n.cloud/webhook/f6ecb7b3-d28b-4302-bd46-61c24c8d3ccc/chat",
+              showWelcomeScreen: true,
+              theme: {
+                primaryColor: "#00ff88",
+                backgroundColor: "#1a1a1a",
+                textColor: "#ffffff",
+                borderColor: "#00ff88",
+                buttonColor: "#00ff88",
+                buttonTextColor: "#000000",
+              },
+              i18n: {
+                en: {
+                  title: "¡Hola! 👋",
+                  subtitle: "Soy Urban, ¿en qué puedo ayudarte?",
+                  inputPlaceholder: "Escribe tu pregunta…",
+                  getStarted: "Iniciar conversación",
+                },
+              },
+              initialMessages: [
+                "¡Hola! 👋",
+                "Soy Urban, ¿en qué puedo ayudarte?",
+              ],
+            });
+          }
+        });
+    </script>
+
+    <!-- Modal and Chatbot Customization Script -->
+    <script>
+      // Modal functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("product-modal");
+        const closeBtn = document.getElementById("close-modal");
+
+        // Close modal when clicking X
+        closeBtn.addEventListener("click", function () {
+          modal.style.display = "none";
+        });
+
+        // Close modal when clicking outside
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal) {
+            modal.style.display = "none";
+          }
+        });
+
+        // Add zoom effect to modal images
+        const observer = new MutationObserver(function (mutations) {
+          mutations.forEach(function (mutation) {
+            if (mutation.type === "childList") {
+              const modalImages =
+                document.querySelectorAll("#modal-content img");
+              modalImages.forEach(function (img) {
+                img.classList.add("modal-image");
+              });
+            }
+          });
+        });
+
+        observer.observe(document.getElementById("modal-content"), {
+          childList: true,
+          subtree: true,
+        });
+      });
+    </script>
+
+    <!-- Spaceship Game Script -->
+    <script>
+      // Spaceship Game
+      class SpaceshipGame {
+        constructor() {
+          this.canvas = document.getElementById("spaceship-canvas");
+          this.ctx = this.canvas.getContext("2d");
+          this.gameContainer = document.getElementById("spaceship-game");
+          this.scoreElement = document.getElementById("score");
+
+          this.gameWidth = 280;
+          this.gameHeight = 350;
+          this.canvas.width = this.gameWidth;
+          this.canvas.height = this.gameHeight;
+
+          this.gameState = "waiting"; // waiting, playing, gameOver
+          this.score = 0;
+
+          this.player = {
+            x: this.gameWidth / 2 - 15,
+            y: this.gameHeight - 40,
+            width: 30,
+            height: 30,
+            speed: 5,
+          };
+
+          this.bullets = [];
+          this.enemies = [];
+          this.enemySpawnTimer = 0;
+          this.enemySpawnInterval = 60;
+
+          this.keys = {};
+
+          this.setupEventListeners();
+          this.gameLoop();
+        }
+
+        setupEventListeners() {
+          this.gameContainer.addEventListener("click", () => {
+            if (this.gameState === "waiting" || this.gameState === "gameOver") {
+              this.startGame();
+            }
+          });
+
+          document.addEventListener("keydown", (e) => {
+            this.keys[e.code] = true;
+            if (e.code === "Space") {
+              e.preventDefault();
+              if (this.gameState === "playing") {
+                this.shoot();
+              }
+            }
+          });
+
+          document.addEventListener("keyup", (e) => {
+            this.keys[e.code] = false;
+          });
+        }
+
+        startGame() {
+          this.gameState = "playing";
+          this.score = 0;
+          this.bullets = [];
+          this.enemies = [];
+          this.enemySpawnTimer = 0;
+          this.player.x = this.gameWidth / 2 - 15;
+          this.player.y = this.gameHeight - 40;
+          this.updateScore();
+        }
+
+        update() {
+          if (this.gameState !== "playing") return;
+
+          // Move player
+          if (this.keys["ArrowLeft"] && this.player.x > 0) {
+            this.player.x -= this.player.speed;
+          }
+          if (
+            this.keys["ArrowRight"] &&
+            this.player.x < this.gameWidth - this.player.width
+          ) {
+            this.player.x += this.player.speed;
+          }
+
+          // Update bullets
+          this.bullets = this.bullets.filter((bullet) => {
+            bullet.y -= 8;
+            return bullet.y > 0;
+          });
+
+          // Spawn enemies
+          this.enemySpawnTimer++;
+          if (this.enemySpawnTimer >= this.enemySpawnInterval) {
+            this.spawnEnemy();
+            this.enemySpawnTimer = 0;
+            this.enemySpawnInterval = Math.max(20, this.enemySpawnInterval - 1);
+          }
+
+          // Update enemies
+          this.enemies = this.enemies.filter((enemy) => {
+            enemy.y += 2;
+            return enemy.y < this.gameHeight;
+          });
+
+          // Check collisions
+          this.checkCollisions();
+
+          // Check game over
+          for (let enemy of this.enemies) {
+            if (this.checkCollision(this.player, enemy)) {
+              this.gameOver();
+              return;
+            }
+          }
+        }
+
+        spawnEnemy() {
+          this.enemies.push({
+            x: Math.random() * (this.gameWidth - 20),
+            y: -20,
+            width: 20,
+            height: 20,
+          });
+        }
+
+        shoot() {
+          this.bullets.push({
+            x: this.player.x + this.player.width / 2 - 2,
+            y: this.player.y,
+            width: 4,
+            height: 8,
+          });
+        }
+
+        checkCollisions() {
+          for (let i = this.bullets.length - 1; i >= 0; i--) {
+            for (let j = this.enemies.length - 1; j >= 0; j--) {
+              if (this.checkCollision(this.bullets[i], this.enemies[j])) {
+                this.bullets.splice(i, 1);
+                this.enemies.splice(j, 1);
+                this.score += 10;
+                this.updateScore();
+                break;
+              }
+            }
+          }
+        }
+
+        checkCollision(rect1, rect2) {
+          return (
+            rect1.x < rect2.x + rect2.width &&
+            rect1.x + rect1.width > rect2.x &&
+            rect1.y < rect2.y + rect2.height &&
+            rect1.y + rect1.height > rect2.y
+          );
+        }
+
+        gameOver() {
+          this.gameState = "gameOver";
+        }
+
+        updateScore() {
+          this.scoreElement.textContent = this.score;
+        }
+
+        draw() {
+          // Clear canvas
+          this.ctx.fillStyle = "#000";
+          this.ctx.fillRect(0, 0, this.gameWidth, this.gameHeight);
+
+          if (this.gameState === "waiting") {
+            this.ctx.fillStyle = "#00ff88";
+            this.ctx.font = "20px Arial";
+            this.ctx.textAlign = "center";
+            this.ctx.fillText(
+              "Haz clic para comenzar",
+              this.gameWidth / 2,
+              this.gameHeight / 2
+            );
+          } else if (this.gameState === "gameOver") {
+            this.ctx.fillStyle = "#ff0000";
+            this.ctx.font = "20px Arial";
+            this.ctx.textAlign = "center";
+            this.ctx.fillText(
+              "¡Game Over!",
+              this.gameWidth / 2,
+              this.gameHeight / 2 - 20
+            );
+            this.ctx.fillText(
+              "Haz clic para reiniciar",
+              this.gameWidth / 2,
+              this.gameHeight / 2 + 20
+            );
+          } else {
+            // Draw player
+            this.ctx.fillStyle = "#00ff88";
+            this.ctx.fillRect(
+              this.player.x,
+              this.player.y,
+              this.player.width,
+              this.player.height
+            );
+
+            // Draw bullets
+            this.ctx.fillStyle = "#00ff88";
+            this.bullets.forEach((bullet) => {
+              this.ctx.fillRect(
+                bullet.x,
+                bullet.y,
+                bullet.width,
+                bullet.height
+              );
+            });
+
+            // Draw enemies
+            this.ctx.fillStyle = "#ff0000";
+            this.enemies.forEach((enemy) => {
+              this.ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+            });
+          }
+        }
+
+        gameLoop() {
+          this.update();
+          this.draw();
+          requestAnimationFrame(() => this.gameLoop());
+        }
+      }
+
+      // Initialize game when page loads
+      document.addEventListener("DOMContentLoaded", () => {
+        const game = new SpaceshipGame();
+
+        // Function to show/hide game based on active page
+        function toggleGameVisibility() {
+          const homePage = document.getElementById("home");
+          const gameContainer = document.getElementById("spaceship-game");
+
+          if (homePage && homePage.classList.contains("active")) {
+            gameContainer.style.display = "block";
+          } else {
+            gameContainer.style.display = "none";
+          }
+        }
+
+        // Show game initially
+        toggleGameVisibility();
+
+        // Listen for navigation changes
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("nav-link")) {
+            setTimeout(toggleGameVisibility, 100);
+          }
+        });
+      });
+    </script>
+
+    <script src="script.js"></script>
+  </body>
+</html>
